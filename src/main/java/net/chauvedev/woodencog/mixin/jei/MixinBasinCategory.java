@@ -4,6 +4,7 @@ import com.simibubi.create.compat.jei.category.BasinCategory;
 import com.simibubi.create.content.processing.basin.BasinRecipe;
 import com.simibubi.create.content.processing.recipe.HeatCondition;
 import mezz.jei.api.recipe.IFocusGroup;
+import net.chauvedev.woodencog.util.TfcHeatTooltip;
 import net.dries007.tfc.common.capabilities.heat.Heat;
 import net.dries007.tfc.config.TFCConfig;
 import net.minecraft.client.Minecraft;
@@ -47,15 +48,14 @@ public abstract class MixinBasinCategory {
         HeatCondition requiredHeat = recipe.getRequiredHeat();
         if (requiredHeat != HeatCondition.NONE) {
             int heat = requiredHeat == HeatCondition.HEATED ? 7 : 10;
-            MutableComponent color = (TFCConfig.CLIENT.heatTooltipStyle.get()).formatColored(Heat.values()[heat].getMin());
+            MutableComponent color = TfcHeatTooltip.formatColored(TFCConfig.CLIENT.heatTooltipStyle, Heat.values()[heat].getMin());
             if (color != null) {
                 Minecraft mc = Minecraft.getInstance();
                 Font font = mc.font;
 
                 graphics.drawString(font, color.getVisualOrderText(), 9.0F, 86.0F, 16777215, false);
+                ci.cancel();
             }
-
-            ci.cancel();
         }
     }
 }

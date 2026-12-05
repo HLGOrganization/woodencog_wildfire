@@ -1,0 +1,8 @@
+{
+  "ingredient": {
+    "item": "woodencog:unknown_alloy_powder"
+  },
+  "heat_capacity": 0.1,
+  "forging_temperature": 240,
+  "welding_temperature": 320
+}

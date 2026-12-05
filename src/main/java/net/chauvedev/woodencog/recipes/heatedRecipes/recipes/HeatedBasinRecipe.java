@@ -6,6 +6,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTank
 import com.simibubi.create.foundation.fluid.FluidIngredient;
 import com.simibubi.create.foundation.recipe.DummyCraftingContainer;
 import com.simibubi.create.foundation.recipe.IRecipeTypeInfo;
+import net.chauvedev.woodencog.block.brokenbasin.BasinMeltdown;
 import net.chauvedev.woodencog.config.WoodenCogCommonConfigs;
 import net.chauvedev.woodencog.mixin.blockEnitites.accessors.BasinBlockEntityAccessor;
 import net.chauvedev.woodencog.recipes.heatedRecipes.AllHeatedRecipeTypes;
@@ -61,6 +62,9 @@ public class HeatedBasinRecipe extends HeatedProcessingRecipe<Container> {
 
 
     private static boolean apply(BasinBlockEntity basin, Recipe<?> recipe, boolean test) {
+        if (BasinMeltdown.blocksProcessing(basin)) {
+            return false;
+        }
         if(recipe instanceof HeatedBasinRecipe heatedRecipe){
             Optional<IItemHandler> optionalAvailableItems = basin.getCapability(ForgeCapabilities.ITEM_HANDLER).resolve();
             if(CogUtil.logConditional(optionalAvailableItems.isEmpty(), HeatedBasinRecipe.class,"blockEntity has no item handling capability")) return false;

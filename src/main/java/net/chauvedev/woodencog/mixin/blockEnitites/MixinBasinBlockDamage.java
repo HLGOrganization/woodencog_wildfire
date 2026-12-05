@@ -1,24 +1,29 @@
 package net.chauvedev.woodencog.mixin.blockEnitites;
 
-import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.processing.basin.BasinBlock;
+import net.chauvedev.woodencog.WoodenCog;
 import net.chauvedev.woodencog.block.brokenbasin.BasinMeltdown;
-import net.chauvedev.woodencog.item.WoodencogItems;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Mixin(BasinBlock.class)
 public abstract class MixinBasinBlockDamage extends Block {
+    @Unique private static final ResourceLocation WOODENCOG_MELTED_BASIN_LOOT =
+            ResourceLocation.fromNamespaceAndPath(WoodenCog.MOD_ID, "blocks/melted_basin");
+
     private MixinBasinBlockDamage(Properties properties) {
         super(properties);
     }
@@ -35,13 +40,10 @@ public abstract class MixinBasinBlockDamage extends Block {
 
     @Override
     public List<ItemStack> getDrops(BlockState state, LootParams.Builder loot) {
-        List<ItemStack> drops = super.getDrops(state, loot);
         if (!state.getValue(BasinMeltdown.BROKEN)) {
-            return drops;
+            return super.getDrops(state, loot);
         }
-        List<ItemStack> brokenDrops = new ArrayList<>(drops);
-        brokenDrops.replaceAll(stack -> stack.is(AllBlocks.BASIN.asItem())
-                ? new ItemStack(WoodencogItems.MELTED_BASIN.get(), stack.getCount()) : stack);
-        return brokenDrops;
+        LootParams params = loot.withParameter(LootContextParams.BLOCK_STATE, state).create(LootContextParamSets.BLOCK);
+        return params.getLevel().getServer().getLootData().getLootTable(WOODENCOG_MELTED_BASIN_LOOT).getRandomItems(params);
     }
 }

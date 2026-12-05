@@ -2,6 +2,7 @@ package net.chauvedev.woodencog.block.brokenbasin;
 
 import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 import net.chauvedev.woodencog.WoodenCog;
+import net.chauvedev.woodencog.blockEntities.BasinBlockEntityExtended;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -45,6 +46,10 @@ public final class BasinMeltdown {
 
     public static void registerParticles(IEventBus modBus) {
         PARTICLES.register(modBus);
+    }
+
+    public static boolean blocksProcessing(BasinBlockEntity basin) {
+        return basin instanceof BasinBlockEntityExtended extended && extended.woodencog$checkAdhesion();
     }
 
     public static boolean isReactive(FluidStack fluid) {

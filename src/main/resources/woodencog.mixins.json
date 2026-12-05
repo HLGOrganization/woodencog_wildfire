@@ -37,6 +37,8 @@
     "heat.MixinBaseBurnerBlockEntity",
     "heat.MixinBasicBurnerBlockEntity",
     "heat.MixinBasinBlockEntity",
+    "heat.MixinBasinRecipe",
+    "heat.MixinVintageBasinRecipes",
     "heat.MixinBlazeBurnerBlockEntity",
     "heat.MixinCharcoalForgeBlockEntity",
     "heat.MixinLiquidBlazeBurnerBlockEntity",

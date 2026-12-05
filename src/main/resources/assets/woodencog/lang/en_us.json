@@ -1,10 +1,10 @@
 {
+  "item.woodencog.unknown_alloy_powder": "Unknown Alloy Powder",
   "item.woodencog.melted_basin": "Melted Basin",
     "block.woodencog.broken_basin": "Melted Basin",
     "death.attack.woodencog.basin_meltdown": "%1$s was melted by molten iron",
     "death.attack.woodencog.basin_meltdown.player": "%1$s was melted by molten iron",
     "woodencog.basin.stuck": "Stuck Basin",
-    "woodencog.basin.still_stuck": "Sticky fluid remains inside, so the basin is stuck again",
     "sealed_on":  "Sealed on",
     "barrel_crafting":  "Crafting",
     "block.woodencog.ct_transformer":  "Wooden Transformer",

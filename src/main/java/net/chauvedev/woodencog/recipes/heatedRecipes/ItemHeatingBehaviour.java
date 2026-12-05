@@ -27,7 +27,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 public class ItemHeatingBehaviour extends BlockEntityBehaviour {
     public static final BehaviourType<ItemHeatingBehaviour> TYPE = new BehaviourType<>();
     private static final ResourceLocation FOOD_RESIDUE = ResourceLocation.fromNamespaceAndPath("kubejs", "burnt_food_residue");
-    private static final float FOOD_CHAR_TEMPERATURE = 700.0F;
+    private static final float FOOD_CHAR_TEMPERATURE = 500.0F;
     private static final float BURN_TEMPERATURE = 1000.0F;
     final BasinInventory inventory;
 

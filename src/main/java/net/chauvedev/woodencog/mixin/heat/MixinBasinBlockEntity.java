@@ -8,6 +8,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour
 import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollOptionBehaviour;
 import com.simibubi.create.foundation.utility.CreateLang;
+import net.chauvedev.woodencog.block.electricstove.ElectricStoveBlockEntity;
 import net.chauvedev.woodencog.block.brokenbasin.BasinMeltdown;
 import net.chauvedev.woodencog.compat.Compat;
 import net.chauvedev.woodencog.datapack.DataPackRegistries;
@@ -30,6 +31,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -86,6 +88,9 @@ public abstract class MixinBasinBlockEntity implements BasinBlockEntityExtended 
         Level level = ((BlockEntityAccessor) this).getLevel();
         //BlockEntities
         BlockEntity source = level.getBlockEntity(((BlockEntityAccessor) this).getWorldPosition().below());
+        if (source instanceof ElectricStoveBlockEntity stove) {
+            return (float) stove.getCurrentTemperature();
+        }
         if (source instanceof CharcoalForgeBlockEntity charcoalForgeBlockEntity) {
             return charcoalForgeBlockEntity.getTemperature();
         } else if(source instanceof BlazeBurnerBlockentityExtended blazeBurnerBlockEntity){
@@ -150,10 +155,20 @@ public abstract class MixinBasinBlockEntity implements BasinBlockEntityExtended 
     public boolean woodencog$checkAdhesion() {
         BasinBlockEntity basin = (BasinBlockEntity) (Object) this;
         Level level = basin.getLevel();
-        if (!woodencog$stuck && level != null && !level.isClientSide && woodencog$hasReactiveFluid(basin)) {
-            woodencog$triggerMeltdown();
+        if (level != null && !level.isClientSide) {
+            if (woodencog$isAdhered()) {
+                woodencog$setAdhesion(basin, true);
+            } else if (woodencog$hasReactiveFluid(basin)) {
+                woodencog$triggerMeltdown();
+            }
         }
-        return woodencog$stuck;
+        return woodencog$isAdhered();
+    }
+
+    @Unique
+    private boolean woodencog$isAdhered() {
+        BasinBlockEntity basin = (BasinBlockEntity) (Object) this;
+        return woodencog$stuck || basin.getBlockState().getOptionalValue(BasinMeltdown.BROKEN).orElse(false);
     }
 
     @Override
@@ -183,7 +198,7 @@ public abstract class MixinBasinBlockEntity implements BasinBlockEntityExtended 
     public void woodencog$triggerMeltdown() {
         BasinBlockEntity basin = (BasinBlockEntity) (Object) this;
         Level level = basin.getLevel();
-        if (woodencog$stuck || level == null || level.isClientSide || basin.isRemoved()) {
+        if (woodencog$isAdhered() || level == null || level.isClientSide || basin.isRemoved()) {
             return;
         }
         woodencog$coolFrom = level.getGameTime() + WOODENCOG_HOT_TICKS;
@@ -203,14 +218,16 @@ public abstract class MixinBasinBlockEntity implements BasinBlockEntityExtended 
 
     @Unique
     private void woodencog$setAdhesion(BasinBlockEntity basin, boolean stuck) {
-        if (woodencog$stuck == stuck) {
+        BlockState state = basin.getBlockState();
+        var broken = state.getOptionalValue(BasinMeltdown.BROKEN);
+        boolean stateChanged = broken.isPresent() && broken.get() != stuck;
+        if (woodencog$stuck == stuck && !stateChanged) {
             return;
         }
         woodencog$stuck = stuck;
         Level level = basin.getLevel();
-        if (level != null && basin.getBlockState().hasProperty(BasinMeltdown.BROKEN)) {
-            level.setBlock(basin.getBlockPos(), basin.getBlockState().setValue(BasinMeltdown.BROKEN, stuck),
-                    Block.UPDATE_ALL);
+        if (level != null && stateChanged) {
+            level.setBlock(basin.getBlockPos(), state.setValue(BasinMeltdown.BROKEN, stuck), Block.UPDATE_ALL);
         }
         if (stuck) {
             getOperator().ifPresent(operator -> operator.basinRemoved = true);
@@ -224,9 +241,37 @@ public abstract class MixinBasinBlockEntity implements BasinBlockEntityExtended 
         woodencog$checkAdhesion();
     }
 
+    @Inject(method = "tick", at = @At("RETURN"))
+    private void woodencog$leakBrokenBasin(CallbackInfo ci) {
+        if (!woodencog$isAdhered()) {
+            return;
+        }
+        BasinBlockEntity basin = (BasinBlockEntity) (Object) this;
+        Level level = basin.getLevel();
+        if (level != null && !level.isClientSide && level.getGameTime() % 2L == 0L) {
+            basin.getCapability(ForgeCapabilities.FLUID_HANDLER).ifPresent(tanks ->
+                    tanks.drain(1, IFluidHandler.FluidAction.EXECUTE));
+        }
+    }
+
+    @Inject(method = "canContinueProcessing", at = @At("HEAD"), cancellable = true)
+    private void woodencog$stopBrokenBasin(CallbackInfoReturnable<Boolean> ci) {
+        if (woodencog$isAdhered()) {
+            ci.setReturnValue(false);
+        }
+    }
+
+    @Inject(method = "acceptOutputs", at = @At("HEAD"), cancellable = true)
+    private void woodencog$rejectBrokenBasinRecipeOutputs(List<ItemStack> items, List<FluidStack> fluids,
+                                                          boolean simulate, CallbackInfoReturnable<Boolean> ci) {
+        if (woodencog$isAdhered()) {
+            ci.setReturnValue(false);
+        }
+    }
+
     @Inject(method = "tryClearingSpoutputOverflow", at = @At("HEAD"), cancellable = true)
     private void woodencog$keepOverflowInBrokenBasin(CallbackInfo ci) {
-        if (!woodencog$stuck) {
+        if (!woodencog$isAdhered()) {
             return;
         }
         ci.cancel();
@@ -253,7 +298,7 @@ public abstract class MixinBasinBlockEntity implements BasinBlockEntityExtended 
 
     @Inject(method = "write", at = @At("RETURN"))
     private void woodencog$writeAdhesion(CompoundTag tag, boolean clientPacket, CallbackInfo ci) {
-        tag.putBoolean("WoodenCogBasinStuck", woodencog$stuck);
+        tag.putBoolean("WoodenCogBasinStuck", woodencog$isAdhered());
         tag.putLong("WoodenCogBasinCoolFrom", woodencog$coolFrom);
     }
 
@@ -312,7 +357,7 @@ public abstract class MixinBasinBlockEntity implements BasinBlockEntityExtended 
             cancellable = true
     )
     public void addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking, CallbackInfoReturnable<Boolean> cir){
-        if (woodencog$stuck) {
+        if (woodencog$isAdhered()) {
             CreateLang.text("").add(Component.translatable("woodencog.basin.stuck"))
                     .style(ChatFormatting.GOLD).forGoggles(tooltip, 0);
             cir.setReturnValue(true);

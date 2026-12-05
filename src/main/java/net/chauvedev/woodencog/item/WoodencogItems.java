@@ -35,6 +35,10 @@ public class WoodencogItems {
         "melted_basin", () -> new Item(new Item.Properties())
     );
 
+    public static final RegistryObject<Item> UNKNOWN_ALLOY_POWDER = ITEMS.register(
+        "unknown_alloy_powder", () -> new Item(new Item.Properties())
+    );
+
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);
 

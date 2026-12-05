@@ -3,6 +3,7 @@ package net.chauvedev.woodencog;
 import com.mojang.logging.LogUtils;
 import com.simibubi.create.AllCreativeModeTabs;
 import com.simibubi.create.foundation.data.CreateRegistrate;
+import net.chauvedev.woodencog.block.brokenbasin.BasinMeltdown;
 import net.chauvedev.woodencog.block.generator.WoodenGeneratorRenderer;
 import net.chauvedev.woodencog.block.transformer.CTTransformerRenderer;
 import net.chauvedev.woodencog.block.WoodencogBlockEntityTypes;
@@ -48,6 +49,7 @@ public class WoodenCog {
         WoodenCogCommonConfigs.register(ctx);
 
         WoodencogItems.register(modEventBus);
+        BasinMeltdown.registerParticles(modEventBus);
         // 弓的全套（网络包 / 配方序列化器 / 物品）已于 2026-11-17 迁到野火核心 Wildfires。
         WoodencogBlocks.register();
         WoodencogBlockEntityTypes.register();

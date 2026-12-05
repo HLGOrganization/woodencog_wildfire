@@ -22,6 +22,14 @@ public interface BasinBlockEntityExtended {
 
     void autoChainRecipes();
 
+    boolean woodencog$checkAdhesion();
+
+    void woodencog$clearAdhesion();
+
+    void woodencog$triggerMeltdown();
+
+    float woodencog$hotOpacity(float partialTick);
+
     public class SelectionModeValueBox extends CenteredSideValueBoxTransform {
         public SelectionModeValueBox() {
             super((blockState, direction) -> {

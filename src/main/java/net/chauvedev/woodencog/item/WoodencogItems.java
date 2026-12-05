@@ -31,6 +31,10 @@ public class WoodencogItems {
      * 原来这三个 {@code RegistryObject} 已删除，避免两个模组注册同名物品。
      */
 
+    public static final RegistryObject<Item> MELTED_BASIN = ITEMS.register(
+        "melted_basin", () -> new Item(new Item.Properties())
+    );
+
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);
 

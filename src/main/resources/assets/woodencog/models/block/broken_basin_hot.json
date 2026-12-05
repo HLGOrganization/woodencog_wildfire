@@ -1,0 +1,6 @@
+{
+  "parent": "woodencog:block/broken_basin",
+  "textures": {
+    "12": "woodencog:block/broken_basin"
+  }
+}

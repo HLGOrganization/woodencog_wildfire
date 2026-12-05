@@ -1,0 +1,325 @@
+{
+  "format_version": "26.3",
+  "credit": "Made with Blockbench",
+  "parent": "block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "12": "woodencog:block/cold_broken_basin",
+    "particle": "create:block/industrial_iron_block"
+  },
+  "elements": [
+    {
+      "name": "Basin",
+      "from": [
+        0,
+        2,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            8,
+            4,
+            11.5
+          ],
+          "texture": "#12"
+        },
+        "east": {
+          "uv": [
+            4,
+            8,
+            8,
+            11.5
+          ],
+          "texture": "#12"
+        },
+        "south": {
+          "uv": [
+            8,
+            8,
+            12,
+            11.5
+          ],
+          "texture": "#12"
+        },
+        "west": {
+          "uv": [
+            12,
+            8,
+            16,
+            11.5
+          ],
+          "texture": "#12"
+        },
+        "up": {
+          "uv": [
+            0,
+            4,
+            4,
+            8
+          ],
+          "texture": "#12"
+        },
+        "down": {
+          "uv": [
+            0,
+            4,
+            4,
+            8
+          ],
+          "texture": "#12"
+        }
+      }
+    },
+    {
+      "name": "Basin Interior",
+      "from": [
+        1.95,
+        16,
+        1.95
+      ],
+      "to": [
+        14.05,
+        2,
+        14.05
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            12.25,
+            3.25,
+            15.75
+          ],
+          "rotation": 180,
+          "texture": "#12"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            12.25,
+            7.5,
+            15.75
+          ],
+          "rotation": 180,
+          "texture": "#12"
+        },
+        "south": {
+          "uv": [
+            8.5,
+            12.25,
+            11.5,
+            15.75
+          ],
+          "rotation": 180,
+          "texture": "#12"
+        },
+        "west": {
+          "uv": [
+            12.5,
+            12.25,
+            15.5,
+            15.75
+          ],
+          "rotation": 180,
+          "texture": "#12"
+        },
+        "up": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "rotation": 90,
+          "texture": "#12"
+        }
+      }
+    },
+    {
+      "name": "Basin Base",
+      "from": [
+        2,
+        0,
+        2
+      ],
+      "to": [
+        14,
+        2,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.5,
+            3.5,
+            3.5,
+            4
+          ],
+          "texture": "#12"
+        },
+        "east": {
+          "uv": [
+            0.5,
+            3.5,
+            3.5,
+            4
+          ],
+          "texture": "#12"
+        },
+        "south": {
+          "uv": [
+            0.5,
+            3.5,
+            3.5,
+            4
+          ],
+          "texture": "#12"
+        },
+        "west": {
+          "uv": [
+            0.5,
+            3.5,
+            3.5,
+            4
+          ],
+          "texture": "#12"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#12"
+        }
+      }
+    },
+    {
+      "from": [
+        16,
+        16,
+        4
+      ],
+      "to": [
+        13,
+        14,
+        0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          16,
+          16,
+          4
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            8.5,
+            1.75,
+            9.25,
+            1
+          ],
+          "texture": "#12"
+        },
+        "east": {
+          "uv": [
+            8.75,
+            1.75,
+            9.75,
+            1
+          ],
+          "texture": "#12"
+        },
+        "up": {
+          "uv": [
+            8,
+            0,
+            8.75,
+            1
+          ],
+          "texture": "#12"
+        }
+      }
+    },
+    {
+      "from": [
+        16,
+        5,
+        16
+      ],
+      "to": [
+        13,
+        2,
+        12
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          16,
+          5,
+          16
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            9.75,
+            1.75,
+            8.75,
+            1
+          ],
+          "texture": "#12"
+        },
+        "south": {
+          "uv": [
+            9.25,
+            1.75,
+            8.5,
+            1
+          ],
+          "texture": "#12"
+        },
+        "down": {
+          "uv": [
+            8,
+            0,
+            8.75,
+            1
+          ],
+          "texture": "#12"
+        }
+      }
+    }
+  ],
+  "groups": [
+    {
+      "name": "Basin",
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "scope": 0,
+      "color": 0,
+      "children": []
+    },
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "render_type": "minecraft:cutout"
+}

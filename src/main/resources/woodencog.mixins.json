@@ -22,6 +22,7 @@
     "belt.MixinBeltInventory",
     "belt.MixinBeltProcessingBehaviour",
     "blockEnitites.MixinBasinOperatingBlockEntity",
+    "blockEnitites.MixinBasinBlockDamage",
     "blockEnitites.MixinMechanicalMixerBlockEntity",
     "blockEnitites.MixinMechanicalPressBlockEntity",
     "blockEnitites.accessors.BasinBlockEntityAccessor",
@@ -50,7 +51,8 @@
     "recipes.MixinRecipeApplier"
   ],
   "client": [
-    "MixinCreateRecipeCategory"
+    "MixinCreateRecipeCategory",
+    "blockEnitites.MixinBrokenBasinRenderer"
   ],
   "minVersion": "0.8.5"
 }

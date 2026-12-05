@@ -4,6 +4,7 @@ import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 import com.simibubi.create.content.processing.basin.BasinOperatingBlockEntity;
 import com.simibubi.create.content.processing.basin.BasinRecipe;
+import net.chauvedev.woodencog.blockEntities.BasinBlockEntityExtended;
 import net.chauvedev.woodencog.recipes.heatedRecipes.recipes.HeatedBasinRecipe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Container;
@@ -83,6 +84,12 @@ public abstract class MixinBasinOperatingBlockEntity extends KineticBlockEntity 
         if (recipe instanceof HeatedBasinRecipe){
             cir.setReturnValue(HeatedBasinRecipe.match(basin.get(),recipe));
         }
+    }
+
+    @Inject(method = "getBasin", at = @At("RETURN"), cancellable = true)
+    private void woodencog$excludeStuckBasin(CallbackInfoReturnable<Optional<BasinBlockEntity>> cir) {
+        cir.setReturnValue(cir.getReturnValue()
+                .filter(basin -> !((BasinBlockEntityExtended) basin).woodencog$checkAdhesion()));
     }
 
     @Shadow()

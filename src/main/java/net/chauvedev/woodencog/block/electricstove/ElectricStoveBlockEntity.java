@@ -120,7 +120,7 @@ public class ElectricStoveBlockEntity extends SmartBlockEntity implements IHaveG
      *
      * <p>定位完把这里改成 false 就行，不影响功能。
      */
-    public static final boolean DEBUG_STOVE = true;
+    public static final boolean DEBUG_STOVE = false;
 
     public static final int BASE_ENERGY_COST = 40;
 
@@ -182,6 +182,7 @@ public class ElectricStoveBlockEntity extends SmartBlockEntity implements IHaveG
      * 理由是它不影响外观（模型不变），放进方块状态只会多出 2 倍变体。
      */
     private boolean standalone = false;
+    private long followerTick = Long.MIN_VALUE;
 
     public boolean isStandalone() {
         return standalone;
@@ -649,7 +650,7 @@ public class ElectricStoveBlockEntity extends SmartBlockEntity implements IHaveG
      * <h2>组的处理方式（2026-11-17 老大定）</h2>
      *
      * <p><b>只有组长算温度和扣电</b>，组员只把组长的结果抄过来。
-     * 这样 N 台炉子每 tick 只做一次 DFS、只算一次温度，不会平方级放大。
+     * 完整扫描后会标记本刻的组员，后续组员进入 tick 时可跳过连通扫描。
      *
      * <p>★ 走的是「组长优先」而不是「每台各算各的再取平均」：
      * 老大要的是<b>组内 currentTemperature 永远相等</b>，由一个人算、其他人抄，
@@ -660,17 +661,27 @@ public class ElectricStoveBlockEntity extends SmartBlockEntity implements IHaveG
             return;
         }
 
-        List<ElectricStoveBlockEntity> group = StoveGroup.collect(level, worldPosition);
-        ElectricStoveBlockEntity leader = StoveGroup.leaderOf(group);
-
-        if (leader == null || leader != this) {
-            // 组员的温度由组长在 tickAsLeader 里直接写过来，这里不做事。
-            // ★ 为什么不让组员自己去读组长：同一 tick 内谁先跑不确定，
-            //   组员先跑就会抄到上一 tick 的值，组内温度会永远差一 tick、并且每台之间也可能不同步。
+        long now = level.getGameTime();
+        if (followerTick == now && !standalone) {
             return;
         }
 
-        tickAsLeader(group);
+        List<ElectricStoveBlockEntity> group = StoveGroup.collect(level, worldPosition);
+        ElectricStoveBlockEntity leader = StoveGroup.leaderOf(group);
+
+        // A traversal capped at MAX_GROUP_SIZE can produce different results from different starts.
+        if (group.size() < StoveGroup.MAX_GROUP_SIZE) {
+            for (ElectricStoveBlockEntity member : group) {
+                // Standalone stoves must still tick using their own single-stove traversal.
+                if (member != leader && !member.isStandalone()) {
+                    member.followerTick = now;
+                }
+            }
+        }
+
+        if (leader == this) {
+            tickAsLeader(group);
+        }
     }
 
     /**

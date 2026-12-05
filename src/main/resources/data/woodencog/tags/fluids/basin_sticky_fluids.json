@@ -1,6 +1,24 @@
 {
   "replace": false,
   "values": [
-    { "id": "kubejs:molten_glass", "required": false }
+    { "id": "kubejs:molten_glass", "required": false },
+    { "id": "tfc:metal/wrought_iron", "required": false },
+    { "id": "tfc:metal/pig_iron", "required": false },
+    { "id": "tfc:metal/steel", "required": false },
+    { "id": "tfc:metal/black_steel", "required": false },
+    { "id": "tfc:metal/blue_steel", "required": false },
+    { "id": "tfc:metal/red_steel", "required": false },
+    { "id": "tfc:metal/weak_steel", "required": false },
+    { "id": "tfc:metal/weak_blue_steel", "required": false },
+    { "id": "tfc:metal/weak_red_steel", "required": false },
+    { "id": "tfc:metal/high_carbon_steel", "required": false },
+    { "id": "tfc:metal/high_carbon_black_steel", "required": false },
+    { "id": "tfc:metal/high_carbon_blue_steel", "required": false },
+    { "id": "tfc:metal/high_carbon_red_steel", "required": false },
+    { "id": "firmalife:metal/stainless_steel", "required": false },
+    { "id": "tfc:metal/manganese", "required": false },
+    { "id": "tfc:metal/titanium", "required": false },
+    { "id": "tfc:metal/vanadium", "required": false },
+    { "id": "tfc:metal/titanium_alloy", "required": false }
   ]
 }

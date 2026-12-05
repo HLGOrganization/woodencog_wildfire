@@ -4,7 +4,7 @@
     "block.woodencog.broken_basin": "熔解工作盆",
     "death.attack.woodencog.basin_meltdown": "%1$s被铁水融化了身体",
     "death.attack.woodencog.basin_meltdown.player": "%1$s被铁水融化了身体",
-    "woodencog.basin.stuck": "粘连工作盆",
+    "woodencog.basin.stuck": "[已损坏]",
     "block.woodencog.hot_air_chamber":  "气流加热器",
     "block.woodencog.tunnel_heater":  "隧道加热炉",
     "block.woodencog.tunnel_heater_corundum":  "隧道加热炉（刚玉）",

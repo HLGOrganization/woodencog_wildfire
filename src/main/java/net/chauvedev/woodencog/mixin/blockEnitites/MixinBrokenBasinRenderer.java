@@ -18,7 +18,7 @@ public abstract class MixinBrokenBasinRenderer {
             at = @At("HEAD"))
     private void woodencog$renderBrokenBasin(BasinBlockEntity basin, float partialTick, PoseStack poses,
                                            MultiBufferSource buffers, int light, int overlay, CallbackInfo ci) {
-        if (basin.getBlockState().getOptionalValue(BasinMeltdown.BROKEN).orElse(false)) {
+        if (BasinMeltdown.isBroken(basin.getBlockState())) {
             BrokenBasinRenderer.renderHeat(basin, partialTick, poses, buffers);
         }
     }

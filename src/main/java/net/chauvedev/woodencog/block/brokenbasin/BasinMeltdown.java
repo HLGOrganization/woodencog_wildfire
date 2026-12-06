@@ -1,5 +1,6 @@
 package net.chauvedev.woodencog.block.brokenbasin;
 
+import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 import net.chauvedev.woodencog.WoodenCog;
 import net.chauvedev.woodencog.blockEntities.BasinBlockEntityExtended;
@@ -16,6 +17,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.AABB;
@@ -46,6 +48,14 @@ public final class BasinMeltdown {
 
     public static void registerParticles(IEventBus modBus) {
         PARTICLES.register(modBus);
+    }
+
+    public static boolean supports(BlockState state) {
+        return state.is(AllBlocks.BASIN.get());
+    }
+
+    public static boolean isBroken(BlockState state) {
+        return supports(state) && state.getOptionalValue(BROKEN).orElse(false);
     }
 
     public static boolean blocksProcessing(BasinBlockEntity basin) {

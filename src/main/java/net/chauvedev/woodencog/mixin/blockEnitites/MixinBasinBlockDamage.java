@@ -40,7 +40,7 @@ public abstract class MixinBasinBlockDamage extends Block {
 
     @Override
     public List<ItemStack> getDrops(BlockState state, LootParams.Builder loot) {
-        if (!state.getValue(BasinMeltdown.BROKEN)) {
+        if (!BasinMeltdown.isBroken(state)) {
             return super.getDrops(state, loot);
         }
         LootParams params = loot.withParameter(LootContextParams.BLOCK_STATE, state).create(LootContextParamSets.BLOCK);

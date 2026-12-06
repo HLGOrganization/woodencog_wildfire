@@ -155,6 +155,14 @@ public abstract class MixinBasinBlockEntity implements BasinBlockEntityExtended 
     public boolean woodencog$checkAdhesion() {
         BasinBlockEntity basin = (BasinBlockEntity) (Object) this;
         Level level = basin.getLevel();
+        if (!BasinMeltdown.supports(basin.getBlockState())) {
+            // Clear the old damage state on variants as their chunks tick.
+            if (level != null && !level.isClientSide && !basin.isRemoved()
+                    && basin.getBlockState().getOptionalValue(BasinMeltdown.BROKEN).orElse(false)) {
+                woodencog$setAdhesion(basin, false);
+            }
+            return false;
+        }
         if (level != null && !level.isClientSide) {
             if (woodencog$isAdhered()) {
                 woodencog$setAdhesion(basin, true);
@@ -168,7 +176,9 @@ public abstract class MixinBasinBlockEntity implements BasinBlockEntityExtended 
     @Unique
     private boolean woodencog$isAdhered() {
         BasinBlockEntity basin = (BasinBlockEntity) (Object) this;
-        return woodencog$stuck || basin.getBlockState().getOptionalValue(BasinMeltdown.BROKEN).orElse(false);
+        BlockState state = basin.getBlockState();
+        return BasinMeltdown.supports(state)
+                && (woodencog$stuck || state.getOptionalValue(BasinMeltdown.BROKEN).orElse(false));
     }
 
     @Override
@@ -198,7 +208,8 @@ public abstract class MixinBasinBlockEntity implements BasinBlockEntityExtended 
     public void woodencog$triggerMeltdown() {
         BasinBlockEntity basin = (BasinBlockEntity) (Object) this;
         Level level = basin.getLevel();
-        if (woodencog$isAdhered() || level == null || level.isClientSide || basin.isRemoved()) {
+        if (!BasinMeltdown.supports(basin.getBlockState())
+                || woodencog$isAdhered() || level == null || level.isClientSide || basin.isRemoved()) {
             return;
         }
         woodencog$coolFrom = level.getGameTime() + WOODENCOG_HOT_TICKS;
@@ -298,14 +309,18 @@ public abstract class MixinBasinBlockEntity implements BasinBlockEntityExtended 
 
     @Inject(method = "write", at = @At("RETURN"))
     private void woodencog$writeAdhesion(CompoundTag tag, boolean clientPacket, CallbackInfo ci) {
-        tag.putBoolean("WoodenCogBasinStuck", woodencog$isAdhered());
-        tag.putLong("WoodenCogBasinCoolFrom", woodencog$coolFrom);
+        if (BasinMeltdown.supports(((BasinBlockEntity) (Object) this).getBlockState())) {
+            tag.putBoolean("WoodenCogBasinStuck", woodencog$isAdhered());
+            tag.putLong("WoodenCogBasinCoolFrom", woodencog$coolFrom);
+        }
     }
 
     @Inject(method = "read", at = @At("RETURN"))
     private void woodencog$readAdhesion(CompoundTag tag, boolean clientPacket, CallbackInfo ci) {
-        woodencog$stuck = tag.getBoolean("WoodenCogBasinStuck");
-        woodencog$coolFrom = tag.contains("WoodenCogBasinCoolFrom") ? tag.getLong("WoodenCogBasinCoolFrom") : Long.MIN_VALUE;
+        boolean supportsMeltdown = BasinMeltdown.supports(((BasinBlockEntity) (Object) this).getBlockState());
+        woodencog$stuck = supportsMeltdown && tag.getBoolean("WoodenCogBasinStuck");
+        woodencog$coolFrom = supportsMeltdown && tag.contains("WoodenCogBasinCoolFrom")
+                ? tag.getLong("WoodenCogBasinCoolFrom") : Long.MIN_VALUE;
     }
 
     /**

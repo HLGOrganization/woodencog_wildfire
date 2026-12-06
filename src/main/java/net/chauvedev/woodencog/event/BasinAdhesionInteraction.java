@@ -21,7 +21,7 @@ public final class BasinAdhesionInteraction {
         Player player = event.getEntity();
         if (!player.isCreative() || !player.isShiftKeyDown() || event.getHand() != InteractionHand.MAIN_HAND
                 || !event.getItemStack().isEmpty()
-                || !level.getBlockState(event.getPos()).getOptionalValue(BasinMeltdown.BROKEN).orElse(false)
+                || !BasinMeltdown.isBroken(level.getBlockState(event.getPos()))
                 || !(level.getBlockEntity(event.getPos()) instanceof BasinBlockEntityExtended basin)) {
             return;
         }

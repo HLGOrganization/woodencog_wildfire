@@ -36,6 +36,7 @@ public final class BasinMeltdown {
             ResourceLocation.fromNamespaceAndPath(WoodenCog.MOD_ID, "basin_meltdown"));
     private static final double RADIUS = 3.0D;
     private static final float FIRE_DAMAGE = 20.0F;
+    private static final int IGNITE_SECONDS = 10;
 
     private static final DeferredRegister<ParticleType<?>> PARTICLES =
             DeferredRegister.create(ForgeRegistries.PARTICLE_TYPES, WoodenCog.MOD_ID);
@@ -94,6 +95,9 @@ public final class BasinMeltdown {
         for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, new AABB(spill, spill).inflate(RADIUS),
                 entity -> entity.isAlive() && entity.getBoundingBox().distanceToSqr(spill) <= RADIUS * RADIUS)) {
             target.hurt(source, FIRE_DAMAGE);
+            if (target.isAlive() && !target.fireImmune()) {
+                target.setSecondsOnFire(IGNITE_SECONDS);
+            }
         }
     }
 }

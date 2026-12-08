@@ -22,7 +22,6 @@ import net.chauvedev.woodencog.utils.CogUtil;
 import net.dries007.tfc.common.blockentities.AbstractFirepitBlockEntity;
 import net.dries007.tfc.common.blockentities.CharcoalForgeBlockEntity;
 import net.dries007.tfc.common.blocks.devices.CharcoalForgeBlock;
-import net.dries007.tfc.common.capabilities.heat.Heat;
 import net.minecraft.ChatFormatting;
 import net.minecraft.util.Mth;
 import net.minecraft.core.BlockPos;
@@ -86,8 +85,11 @@ public abstract class MixinBasinBlockEntity implements BasinBlockEntityExtended 
     @Unique
     public float getHeatSourceTemperature(){
         Level level = ((BlockEntityAccessor) this).getLevel();
-        //BlockEntities
-        BlockEntity source = level.getBlockEntity(((BlockEntityAccessor) this).getWorldPosition().below());
+        if (level == null) {
+            return 0.0F;
+        }
+        BlockPos sourcePos = ((BlockEntityAccessor) this).getWorldPosition().below();
+        BlockEntity source = level.getBlockEntity(sourcePos);
         if (source instanceof ElectricStoveBlockEntity stove) {
             return (float) stove.getCurrentTemperature();
         }
@@ -108,7 +110,7 @@ public abstract class MixinBasinBlockEntity implements BasinBlockEntityExtended 
         if (t > 0) return t;
 
         //Blocks
-        Block sourceBlock = level.getBlockState(((BlockEntityAccessor) this).getWorldPosition().below()).getBlock();
+        Block sourceBlock = level.getBlockState(sourcePos).getBlock();
         RegistryAccess registry = level.registryAccess();
         Map<ResourceLocation, Integer> temperatureData = registry.registryOrThrow(DataPackRegistries.TEMPERATURE_KEY).get(DataPackRegistries.BLOCK_TEMPERATURE_LOCATION);
         ResourceLocation id = registry.registryOrThrow(Registries.BLOCK).getKey(sourceBlock);
@@ -332,7 +334,7 @@ public abstract class MixinBasinBlockEntity implements BasinBlockEntityExtended 
         BasinBlockEntity blockEntity = (BasinBlockEntity) (Object) this;
         Map<BehaviourType<?>, BlockEntityBehaviour> behaviours = ((SmartBlockEntityAccessor) blockEntity).getBehaviours();
 
-        ItemHeatingBehaviour itemHeatingBehaviour = new ItemHeatingBehaviour(blockEntity,blockEntity.inputInventory);
+        ItemHeatingBehaviour itemHeatingBehaviour = new ItemHeatingBehaviour(blockEntity);
         behaviours.put(itemHeatingBehaviour.getType(), itemHeatingBehaviour); //A little hack, directly access behaviour map and add behaviour
 
         this.selectionMode = new ScrollOptionBehaviour(BasinBlockEntityExtended.SelectionMode.class, Component.translatable("woodencog.recipes.chain"), (BasinBlockEntity)(Object)this, new BasinBlockEntityExtended.SelectionModeValueBox());
@@ -378,17 +380,8 @@ public abstract class MixinBasinBlockEntity implements BasinBlockEntityExtended 
             cir.setReturnValue(true);
             return;
         }
-        float temp = getHeatSourceTemperature();
-        if(temp <= 0) return;
-        ChatFormatting color = ChatFormatting.GRAY;
-        Component displayName = Component.literal("");
-        for(Heat heat :Heat.values()){
-            if(temp > heat.getMin() && temp <= heat.getMax()){
-                color = heat.getColor();
-                displayName = heat.getDisplayName();
-                break;
-            }
+        if (woodencog$addHeatTooltip(tooltip)) {
+            cir.setReturnValue(true);
         }
-        CreateLang.text("").add(Component.literal(temp+" ºC ")).style(color).add(displayName).forGoggles(tooltip, 0);
     }
 }
